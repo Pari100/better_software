@@ -57,10 +57,10 @@ export function Sidebar() {
       <div className="mt-auto p-6 border-t border-border/50">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-primary to-purple-500 flex items-center justify-center text-white text-xs font-bold">
-            JD
+            PS
           </div>
           <div className="flex flex-col">
-            <span className="text-sm font-medium">John Doe</span>
+            <span className="text-sm font-medium">Parichay Sahani</span>
             <span className="text-xs text-muted-foreground">Pro Workspace</span>
           </div>
         </div>

@@ -25,36 +25,34 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useState } from "react";
-import { z } from "zod";
-import { insertTaskSchema } from "@shared/schema";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { Progress } from "@/components/ui/progress";
-
-const taskFormSchema = insertTaskSchema.pick({ title: true });
 
 export default function ProjectDetails() {
   const [, params] = useRoute("/projects/:id");
   const [, setLocation] = useLocation();
   const id = parseInt(params?.id || "0");
+  const [taskTitle, setTaskTitle] = useState("");
+  const [taskError, setTaskError] = useState("");
   
   const { data: project, isLoading, error } = useProject(id);
   const updateProject = useUpdateProject();
   const deleteProject = useDeleteProject();
   const createTask = useCreateTask();
 
-  const form = useForm<z.infer<typeof taskFormSchema>>({
-    resolver: zodResolver(taskFormSchema),
-    defaultValues: { title: "" },
-  });
-
-  const onSubmitTask = (data: z.infer<typeof taskFormSchema>) => {
+  const onSubmitTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    setTaskError("");
+    
     if (!project) return;
+    if (!taskTitle.trim()) {
+      setTaskError("Task title is required");
+      return;
+    }
+    
     createTask.mutate(
-      { projectId: project.id, data },
+      { projectId: project.id, data: { title: taskTitle.trim() } },
       {
-        onSuccess: () => form.reset(),
+        onSuccess: () => setTaskTitle(""),
       }
     );
   };
@@ -185,35 +183,25 @@ export default function ProjectDetails() {
           <h2 className="text-xl font-bold">Tasks</h2>
           
           {/* Add Task Input */}
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmitTask)} className="flex gap-3">
-              <FormField
-                control={form.control}
-                name="title"
-                render={({ field }) => (
-                  <FormItem className="flex-1">
-                    <FormControl>
-                      <Input 
-                        placeholder="Add a new task..." 
-                        className="h-12 text-base px-4 bg-background shadow-sm hover:border-primary/50 focus:border-primary transition-colors"
-                        disabled={createTask.isPending}
-                        autoComplete="off"
-                        {...field} 
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-              <Button 
-                type="submit" 
-                size="lg" 
-                disabled={createTask.isPending || !form.formState.isValid}
-                className="h-12 px-6 shadow-lg shadow-primary/20"
-              >
+          <form onSubmit={onSubmitTask} className="flex gap-3">
+            <Input 
+              placeholder="Add a new task..." 
+              className="h-12 text-base px-4 bg-background shadow-sm hover:border-primary/50 focus:border-primary transition-colors flex-1"
+              disabled={createTask.isPending}
+              autoComplete="off"
+              value={taskTitle}
+              onChange={(e) => setTaskTitle(e.target.value)}
+            />
+            <Button 
+              type="submit" 
+              size="lg" 
+              disabled={createTask.isPending || !taskTitle.trim()}
+              className="h-12 px-6 shadow-lg shadow-primary/20"
+            >
                 <Plus className="w-5 h-5" />
               </Button>
             </form>
-          </Form>
+            {taskError && <p className="text-sm text-red-500">{taskError}</p>}
 
           {/* Task List */}
           <div className="space-y-3">

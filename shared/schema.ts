@@ -1,57 +1,101 @@
+// Simple TypeScript type definitions (no Zod)
 
-import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
-import { relations } from "drizzle-orm";
-import { createInsertSchema } from "drizzle-zod";
-import { z } from "zod";
+// Project Types
+export interface Project {
+  id: number;
+  name: string;
+  description?: string;
+  status: "active" | "completed" | "archived";
+  color: string;
+  icon: string;
+  createdAt: string;
+}
 
-// === TABLE DEFINITIONS ===
-export const projects = pgTable("projects", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  description: text("description"),
-  status: text("status", { enum: ["active", "completed", "archived"] }).default("active").notNull(),
-  createdAt: timestamp("created_at").defaultNow(),
-});
+export interface CreateProjectRequest {
+  name: string;
+  description?: string;
+  status?: "active" | "completed" | "archived";
+  color?: string;
+  icon?: string;
+}
 
-export const tasks = pgTable("tasks", {
-  id: serial("id").primaryKey(),
-  projectId: integer("project_id").notNull(), // Foreign key relation will be handled in application logic or via raw SQL if needed, but for simplicity we keep it as int
-  title: text("title").notNull(),
-  isCompleted: boolean("is_completed").default(false).notNull(),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
-// === RELATIONS ===
-export const projectsRelations = relations(projects, ({ many }) => ({
-  tasks: many(tasks),
-}));
-
-export const tasksRelations = relations(tasks, ({ one }) => ({
-  project: one(projects, {
-    fields: [tasks.projectId],
-    references: [projects.id],
-  }),
-}));
-
-// === BASE SCHEMAS ===
-export const insertProjectSchema = createInsertSchema(projects).omit({ id: true, createdAt: true });
-export const insertTaskSchema = createInsertSchema(tasks).omit({ id: true, createdAt: true });
-
-// === EXPLICIT API CONTRACT TYPES ===
-
-// Base types
-export type Project = typeof projects.$inferSelect;
-export type Task = typeof tasks.$inferSelect;
-export type InsertProject = z.infer<typeof insertProjectSchema>;
-export type InsertTask = z.infer<typeof insertTaskSchema>;
-
-// Request types
-export type CreateProjectRequest = InsertProject;
-export type UpdateProjectRequest = Partial<InsertProject>;
-export type CreateTaskRequest = InsertTask;
-export type UpdateTaskRequest = Partial<InsertTask>;
-
-// Response types
+export type UpdateProjectRequest = Partial<CreateProjectRequest>;
 export type ProjectResponse = Project;
+
+// Task Types
+export interface Task {
+  id: number;
+  projectId: number;
+  title: string;
+  isCompleted: boolean;
+  priority: "low" | "medium" | "high";
+  dueDate?: string;
+  status: "todo" | "in-progress" | "in-review" | "done";
+  createdAt: string;
+}
+
+export interface CreateTaskRequest {
+  projectId: number;
+  title: string;
+  isCompleted?: boolean;
+  priority?: "low" | "medium" | "high";
+  dueDate?: string;
+  status?: "todo" | "in-progress" | "in-review" | "done";
+}
+
+export type UpdateTaskRequest = Partial<CreateTaskRequest>;
 export type TaskResponse = Task;
-export type ProjectWithTasks = Project & { tasks: Task[] };
+
+export interface ProjectWithTasks extends Project {
+  tasks: Task[];
+}
+
+// Comment Types
+export interface TaskComment {
+  id: number;
+  taskId: number;
+  userName: string;
+  content: string;
+  createdAt: string;
+}
+
+export type CreateTaskCommentRequest = Omit<TaskComment, "id" | "createdAt">;
+
+// Dependency Types
+export interface TaskDependency {
+  id: number;
+  taskId: number;
+  dependsOnId: number;
+  createdAt: string;
+}
+
+export type CreateTaskDependencyRequest = Omit<TaskDependency, "id" | "createdAt">;
+
+// Template Types
+export interface TaskTemplate {
+  id: number;
+  projectId: number;
+  name: string;
+  description?: string;
+  templateTasks: Array<{
+    title: string;
+    priority?: "low" | "medium" | "high";
+  }>;
+  createdAt: string;
+}
+
+export type CreateTaskTemplateRequest = Omit<TaskTemplate, "id" | "createdAt">;
+
+// Notification Types
+export interface Notification {
+  id: number;
+  userName: string;
+  taskId?: number;
+  projectId?: number;
+  type: "info" | "warning" | "error" | "success";
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export type CreateNotificationRequest = Omit<Notification, "id" | "createdAt">;

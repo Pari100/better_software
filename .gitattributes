@@ -1,0 +1,6 @@
+# Tell GitHub this is primarily a React project
+*.tsx linguist-language=JavaScript
+*.ts linguist-language=JavaScript
+
+# Or if you want to emphasize Python backend
+*.py linguist-detectable=true

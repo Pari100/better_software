@@ -1,6 +1,24 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, buildUrl, type CreateTaskRequest, type UpdateTaskRequest } from "@shared/routes";
 import { useToast } from "@/hooks/use-toast";
+import { useProject } from "./use-projects";
+
+export function useTasks(projectId: number) {
+  const { data: project } = useProject(projectId);
+  const createTaskMutation = useCreateTask();
+  const updateTaskMutation = useUpdateTask();
+  const deleteTaskMutation = useDeleteTask();
+
+  return {
+    tasks: project?.tasks || [],
+    createTask: (data: Omit<CreateTaskRequest, "projectId">) =>
+      createTaskMutation.mutate({ projectId, data }),
+    updateTask: (id: number, data: UpdateTaskRequest) =>
+      updateTaskMutation.mutate({ id, data }),
+    deleteTask: (id: number) =>
+      deleteTaskMutation.mutate({ id, projectId }),
+  };
+}
 
 export function useCreateTask() {
   const queryClient = useQueryClient();
