@@ -48,6 +48,18 @@ export default function Dashboard() {
 
   return (
     <Layout>
+      {/* Demo Mode Banner */}
+      {typeof window !== 'undefined' && window.location.hostname.includes('vercel.app') && (
+        <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg">
+          <p className="text-sm text-blue-800 dark:text-blue-200">
+            <strong>Demo Mode:</strong> This is a frontend-only deployment. For full functionality with backend API, 
+            <a href="https://github.com/Pari100/better_software" target="_blank" rel="noopener noreferrer" className="underline ml-1">
+              clone the repository
+            </a> and run locally.
+          </p>
+        </div>
+      )}
+      
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight mb-1">Projects</h1>
