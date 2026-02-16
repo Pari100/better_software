@@ -6,43 +6,9 @@ export function useProjects() {
   return useQuery({
     queryKey: [api.projects.list.path],
     queryFn: async () => {
-      try {
-        const res = await fetch(api.projects.list.path);
-        if (!res.ok) throw new Error("Failed to fetch projects");
-        return api.projects.list.responses[200].parse(await res.json());
-      } catch (error) {
-        // Fallback to mock data for demo deployment (no backend)
-        console.warn("Using mock data - backend not available");
-        return [
-          {
-            id: 1,
-            name: "Website Redesign",
-            description: "Overhaul the company homepage and product pages",
-            status: "active" as const,
-            color: "blue",
-            icon: "folder",
-            createdAt: new Date().toISOString(),
-          },
-          {
-            id: 2,
-            name: "Q1 Marketing Campaign",
-            description: "Social media and email blast for new features",
-            status: "active" as const,
-            color: "green",
-            icon: "folder",
-            createdAt: new Date().toISOString(),
-          },
-          {
-            id: 3,
-            name: "Mobile App Development",
-            description: "Build iOS and Android applications",
-            status: "active" as const,
-            color: "purple",
-            icon: "folder",
-            createdAt: new Date().toISOString(),
-          },
-        ];
-      }
+      const res = await fetch(api.projects.list.path);
+      if (!res.ok) throw new Error("Failed to fetch projects");
+      return api.projects.list.responses[200].parse(await res.json());
     },
   });
 }
